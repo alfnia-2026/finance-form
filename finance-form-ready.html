@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>برنامج انطلاقة الفنية 4.9.90 — نموذج تقييم الوضع الراهن (الإدارة المالية)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --paper: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --ok: #15803d;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 20px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand strong { color: var(--primary); font-size: 1.02rem; }
+    .brand span { color: var(--muted); font-size: 0.8rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, input, textarea, select { font-family: inherit; font-size: 0.9rem; }
+    button {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all .15s ease;
+    }
+    button:hover { background: #f8fafc; }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.primary:hover { background: #1e40af; }
+    button.soft { background: var(--primary-light); color: var(--primary); border-color: #bfdbfe; }
+    button.danger { color: var(--err); border-color: #fecaca; background: #fef2f2; }
+    .container { max-width: 1120px; margin: 24px auto; padding: 0 16px 64px; }
+    .sheet {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    }
+    .header-box {
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-end;
+    }
+    .header-box h1 { margin: 0; font-size: 1.35rem; color: var(--primary); }
+    .badge {
+      background: var(--primary-light); color: var(--primary);
+      border: 1px solid #bfdbfe; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+    }
+    .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .progress-wrap { flex: 1; background: #e2e8f0; height: 9px; border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: width .25s ease; }
+    .progress-text { font-size: 0.85rem; font-weight: 700; color: var(--primary); min-width: 90px; text-align: left; }
+    .note {
+      background: #f8fafc;
+      border-right: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 12px 0 18px;
+    }
+    .note ul { margin: 6px 0 0; padding-right: 18px; }
+    h2 {
+      margin: 28px 0 12px;
+      padding: 8px 12px;
+      background: var(--primary-light);
+      border-right: 4px solid var(--primary);
+      border-radius: 6px;
+      color: var(--primary);
+      font-size: 1.08rem;
+    }
+    h3 { margin: 18px 0 8px; color: #1e293b; font-size: 0.96rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label.field { display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: 0.88rem; color: #1e293b; }
+    input[type="text"], input[type="email"], input[type="date"], input[type="number"], textarea, select {
+      border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; width: 100%; background: #fff;
+    }
+    input:focus, textarea:focus, select:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+    textarea { min-height: 78px; resize: vertical; }
+    .table-wrap { overflow-x: auto; margin: 10px 0 18px; border: 1px solid var(--line); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; min-width: 740px; }
+    th, td { border-bottom: 1px solid var(--line); border-left: 1px solid #e2e8f0; padding: 9px 8px; text-align: center; font-size: 0.84rem; }
+    th:last-child, td:last-child { border-left: none; }
+    th:first-child, td:first-child { text-align: right; width: 48%; padding-right: 12px; }
+    th { background: #f8fafc; color: var(--primary); font-weight: 700; }
+    tr:nth-child(even) td { background: #fcfdff; }
+    .radio-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+    .pill-choice {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px; background: #fff; cursor: pointer; font-size: 0.86rem;
+    }
+    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; margin: 10px 0 16px; }
+    .check-item {
+      display: flex; align-items: flex-start; gap: 8px;
+      border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fafbfc; font-size: 0.87rem; cursor: pointer;
+    }
+    .issue-card {
+      border: 1px solid #cbd5e1; border-right: 4px solid var(--accent);
+      border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #f8fafc;
+    }
+    .issue-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 700; color: var(--accent); }
+    .status-box { margin-top: 16px; padding: 12px 16px; border-radius: 10px; display: none; font-size: 0.92rem; font-weight: 500; }
+    .status-box.ok { display: block; background: #dcfce7; color: var(--ok); border: 1px solid #86efac; }
+    .status-box.err { display: block; background: #fee2e2; color: var(--err); border: 1px solid #fca5a5; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px;
+    }
+    .modal { background: #fff; border-radius: 14px; max-width: 720px; width: 100%; max-height: 88vh; overflow: auto; padding: 24px; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 10px; overflow: auto; font-size: 0.8rem; direction: ltr; text-align: left; }
+    @media print {
+      .topbar, .no-print { display: none !important; }
+      body { background: #fff; }
+      .sheet { border: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <strong>برنامج انطلاقة الفنية 4.9.90 — الإدارة المالية</strong>
+      <span>مربوط تلقائياً بـ Google Sheets والبريد الإلكتروني: mariam90mohammed90@gmail.com</span>
+    </div>
+    <div class="actions">
+      <button class="soft" onclick="simulateFill()">تعبئة تجريبية (محاكاة)</button>
+      <button onclick="openDryRun()">معاينة البيانات (Payload)</button>
+      <button onclick="openSettings()">إعدادات Google Sheets</button>
+      <button onclick="window.print()">طباعة / PDF</button>
+      <label style="display:inline-flex;align-items:center;gap:5px;font-size:.82rem;cursor:pointer;padding:0 6px;"><input type="checkbox" id="autoSendToggle" onchange="toggleAutoSend()"> إرسال تلقائي عند الاكتمال</label><button class="primary" onclick="submitForm()">إرسال إلى البريد</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="sheet">
+      <div class="header-box">
+        <div>
+          <div style="font-size:0.86rem;color:var(--muted);font-weight:600;">برنامج انطلاقة الفنية 4.9.90</div>
+          <h1>نموذج تقييم الوضع الراهن وفرص التطوير — الإدارة المالية</h1>
+        </div>
+        <span class="badge">النسخة التفاعلية الكاملة (52 بنداً + أودو + 11 إدارة)</span>
+      </div>
+
+      <div class="progress-row no-print">
+        <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="progress-text" id="progressText">0% مكتمل</div>
+      </div>
+
+      <div class="note">
+        <strong>الهدف من النموذج:</strong> تقييم الوضع الراهن للإدارة المالية، والتعرف على أهم أوجه القصور والمشكلات والمعوقات الداخلية والمشتركة مع الإدارات الأخرى، وتحديد الأهداف والأولويات والحلول المقترحة لتطوير أعمال الإدارة وتحسين أدائها.
+        <ul>
+          <li>يتم تعبئة النموذج من مدير الإدارة بالتنسيق مع الموظفين المعنيين، وتعكس الإجابات الوضع الفعلي الحالي.</li>
+          <li>يهدف التقييم إلى تحسين بيئة العمل والأداء المؤسسي، وليس تقييم الأداء الشخصي للموظفين.</li>
+        </ul>
+      </div>
+
+      <div id="formContainer"></div>
+      <div id="statusBox" class="status-box"></div>
+    </div>
+  </main>
+
+  <!-- إعدادات الربط -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3 style="margin-top:0;color:var(--primary);">إعدادات الربط بـ Google Sheets والبريد الإلكتروني</h3>
+      <p style="font-size:0.86rem;color:var(--muted);margin-top:0;">
+        تم تثبيت البريد الإلكتروني المستهدف لإرسال التقارير واستقبال النسخ: <strong>mariam90mohammed90@gmail.com</strong>.
+        بعد نشر كود Google Apps Script كـ Web App، الصق الرابط أدناه لتفعيل الإرسال المباشر إلى Google Sheets والبريد.
+      </p>
+      <div class="grid-2">
+        <label class="field">رابط Google Apps Script Web App
+          <input type="text" id="cfgAppsScriptUrl" value="https://script.google.com/macros/s/AKfycbx_FWs8RA7cEsWix8fmcY-JDNVA43bOOpzqZxql3crafO4sHFny712G-ajGtWN832hc/exec" placeholder="https://script.google.com/macros/s/.../exec">
+        </label>
+        <label class="field">البريد الإلكتروني المستهدف
+          <input type="email" id="cfgTargetEmail" value="mariam90mohammed90@gmail.com">
+        </label>
+        <label class="field">رابط Formspree (إرسال مباشر للبريد بدون Apps Script)
+          <input type="text" id="cfgFormspreeUrl" placeholder="https://formspree.io/f/xxxxxxx">
+        </label>
+      </div>
+      <div class="actions" style="margin-top:16px;justify-content:flex-end;">
+        <button onclick="document.getElementById('settingsModal').style.display='none'">إغلاق</button>
+        <button class="primary" onclick="saveSettings()">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- معاينة البيانات -->
+  <div class="modal-backdrop" id="dryRunModal">
+    <div class="modal">
+      <h3 style="margin-top:0;color:var(--primary);">معاينة الحمولة المرسلة (Dry Run Payload)</h3>
+      <pre id="dryRunJson"></pre>
+      <div class="actions" style="margin-top:12px;justify-content:flex-end;">
+        <button onclick="document.getElementById('dryRunModal').style.display='none'">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TARGET_EMAIL = "mariam90mohammed90@gmail.com";
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx_FWs8RA7cEsWix8fmcY-JDNVA43bOOpzqZxql3crafO4sHFny712G-ajGtWN832hc/exec";
+    const STORAGE_KEY = "intilaqa_finance_v2_draft";
+    const CFG_KEY = "intilaqa_finance_v2_cfg";
+    const SCALE = ["1", "2", "3", "4", "5", "لا ينطبق", "غير متاح"];
+
+    const SECTIONS = [
+      { group: "3.1 — التنظيم والإدارة والصلاحيات", items: [
+        "1. توجد اختصاصات ومسؤوليات واضحة للإدارة المالية وموظفيها.",
+        "2. يتم توزيع الأعمال بما يحقق تغطية الوظائف المالية الأساسية واستمراريتها عند غياب الموظفين.",
+        "3. توجد صلاحيات مالية معتمدة تحدد حدود الاعتماد والصرف والتوقيع.",
+        "4. يتم الفصل بين إعداد المعاملة واعتمادها وتنفيذها ومراجعتها، أو تطبيق رقابة بديلة مناسبة."
+      ]},
+      { group: "3.2 — اللوائح والسياسات والإجراءات المالية", items: [
+        "5. توجد لائحة مالية معتمدة تنظم المعاملات والمسؤوليات المالية.",
+        "6. توجد سياسات محاسبية واضحة للاعتراف بالإيرادات والمصروفات وتقييم المخزون والإهلاك والتسويات.",
+        "7. توجد سياسات واضحة للائتمان والتحصيل والمدفوعات والخزينة والعهد والسلف.",
+        "8. توجد إجراءات مالية مكتوبة ومبسطة توضح خطوات التنفيذ والمراجعة والاعتماد.",
+        "9. يتم تطبيق اللوائح والسياسات والإجراءات المالية فعلياً، ومراجعة الاستثناءات منها."
+      ]},
+      { group: "3.3 — الدورة المستندية وحفظ الوثائق والأرشفة", items: [
+        "10. توجد دورة مستندية واضحة ومتكاملة للمبيعات والمشتريات والمقبوضات والمدفوعات والمرتجعات والتسويات.",
+        "11. تستخدم نماذج مالية موحدة ومرقمة، ويتم توثيق الموافقات والمستندات المؤيدة لكل معاملة.",
+        "12. تصل المستندات المالية من الإدارات ذات العلاقة بصورة كاملة وفي الوقت المناسب.",
+        "13. يتم حفظ وأرشفة القيود والفواتير والعقود والسندات وكشوف المصارف وسجلات الأصول بصورة منظمة.",
+        "14. يتم حفظ وأرشفة موازين المراجعة والقوائم المالية وتقاريرها وإيضاحاتها ونسخها المعتمدة حسب السنة والفترة.",
+        "15. توجد آلية لاسترجاع الوثائق المالية وحماية سريتها وحفظ نسخ احتياطية للملفات الإلكترونية."
+      ]},
+      { group: "3.4 — المحاسبة العامة والإقفال المالي", items: [
+        "16. يوجد دليل محاسبي منظم يتناسب مع طبيعة النشاط الصناعي والتجاري للشركة.",
+        "17. تسجل المعاملات المحاسبية كاملة وفي الفترة التي تخصها، استناداً إلى مستندات مؤيدة.",
+        "18. تتم مراجعة موازين المراجعة وتسويات الحسابات والأرصدة المعلقة بصورة دورية.",
+        "19. يتم إقفال الحسابات شهرياً وفق جدول زمني ومسؤوليات واضحة.",
+        "20. تتم مراجعة الأرصدة الافتتاحية وترحيلها، ومعالجة الفروقات والأرصدة غير المؤيدة."
+      ]},
+      { group: "3.5 — القوائم المالية والتقارير الإدارية", items: [
+        "21. يتم إعداد القوائم المالية بصورة دورية، بما يشمل المركز المالي والدخل والتدفقات النقدية والتغيرات في حقوق الملكية والإيضاحات بحسب المتطلبات المطبقة.",
+        "22. تتم مراجعة القوائم المالية واعتمادها قبل إصدارها.",
+        "23. تتوفر تقارير مالية دورية واضحة عن الإيرادات والمصروفات والنتائج المالية والسيولة والأرصدة.",
+        "24. يتم تحليل النتائج المالية وأسباب الانحرافات وتقديمها للإدارة العليا بصورة تساعدها على اتخاذ القرارات."
+      ]},
+      { group: "3.6 — التخطيط المالي والموازنات", items: [
+        "25. توجد موازنة سنوية مرتبطة بأهداف الشركة وخطط الإدارات.",
+        "26. يتم إعداد توقعات التدفقات النقدية والاحتياجات التمويلية بصورة دورية.",
+        "27. تتم متابعة المصروفات والنتائج الفعلية مقارنة بالموازنة وتحليل الفروقات."
+      ]},
+      { group: "3.7 — الخزينة والمصارف والسيولة", items: [
+        "28. يتم حصر أرصدة النقدية والمصارف ومتابعة السيولة المتاحة بصورة يومية أو منتظمة.",
+        "29. تتم مطابقة الحسابات المصرفية والجرد الفعلي للنقدية وتسوية الفروقات بصورة دورية.",
+        "30. توجد آلية واضحة لترتيب أولويات المدفوعات واعتمادها ومتابعة الالتزامات المستحقة.",
+        "31. يتم ضبط العهد والسلف والمصروفات النثرية ومتابعة تسويتها.",
+        "32. تتم متابعة الضمانات والتمويل والالتزامات وتسجيل معاملات العملات الأجنبية وفروقها عند وجودها."
+      ]},
+      { group: "3.8 — العملاء والإيرادات والموردون والالتزامات", items: [
+        "33. تتم مطابقة فواتير البيع والمقبوضات والمرتجعات مع مستندات التسليم وطلبات الوكلاء وعملاء التصدير.",
+        "34. تتم متابعة أعمار أرصدة العملاء والمبالغ المتأخرة وإجراءات التحصيل.",
+        "35. تتم مطابقة أرصدة العملاء والوكلاء ومعالجة الاختلافات والأرصدة المتعثرة.",
+        "36. تتم مطابقة فواتير الموردين مع أوامر الشراء والاستلام قبل اعتماد السداد.",
+        "37. تتم متابعة أعمار أرصدة الموردين ومواعيد الاستحقاق ومطابقة أرصدتهم وتوثيق الدفعات المقدمة."
+      ]},
+      { group: "3.9 — التكاليف الصناعية والمخزون", items: [
+        "38. توجد طريقة واضحة لاحتساب تكلفة المنتجات ومراحل الإنتاج.",
+        "39. يتم تحميل تكاليف المواد والأجور والتكاليف الصناعية غير المباشرة على المنتجات وفق أسس واضحة.",
+        "40. تتوفر بيانات فعلية عن استهلاك المواد الخام والإنتاج الجاري والمنتجات النهائية والهدر والخردة.",
+        "41. تتم مطابقة سجلات المخزون المحاسبية مع سجلات المخازن ونتائج الجرد الفعلي.",
+        "42. يتم تقييم المخزون ومعالجة الفروقات والمواد التالفة أو الراكدة وفق ضوابط واضحة.",
+        "43. تتم مقارنة التكاليف الفعلية بالمستهدفات وتحليل ربحية المنتجات بما يدعم قرارات التسعير."
+      ]},
+      { group: "3.10 — الأصول الثابتة والرواتب والالتزامات النظامية", items: [
+        "44. يوجد سجل محدث للأصول الثابتة وتتم مطابقته مع الأصول الفعلية واحتساب الإهلاك.",
+        "45. تخضع إضافات الأصول واستبعادها وإتلافها لضوابط واعتمادات واضحة.",
+        "46. تتم مراجعة كشوف الرواتب والمرتبات والاستقطاعات وفق بيانات الموارد البشرية قبل اعتماد الصرف.",
+        "47. تتم متابعة الالتزامات الضريبية والاشتراكات والتقارير والمواعيد النظامية المنطبقة وتوثيقها."
+      ]},
+      { group: "3.11 — الرقابة المالية والمخاطر والتنسيق", items: [
+        "48. تتم مراجعة المعاملات المالية للتحقق من صحتها واكتمال مستنداتها والالتزام بالصلاحيات.",
+        "49. تتم متابعة الأخطاء والمخالفات والمخاطر المالية ومعالجتها، والاستجابة لملاحظات المراجعة إن وجدت.",
+        "50. تخضع التعاملات والأرصدة مع الشركات ذات العلاقة للمطابقة والتوثيق والاعتماد.",
+        "51. يمتلك موظفو الإدارة الخبرة والأدوات اللازمة لتنفيذ أعمالهم، ويتم تحديد احتياجاتهم التدريبية.",
+        "52. توجد آلية واضحة للتواصل وتبادل المعلومات داخل الإدارة، ومتابعة طلبات وتقارير الإدارات الأخرى."
+      ]}
+    ];
+
+    const ODOO_QUESTIONS = [
+      { key: "odoo_1", q: "1. ما مرحلة تطبيق نظام أودو في الإدارة المالية حالياً؟", opts: ["لم يبدأ", "الإعداد والتدريب", "التشغيل التجريبي", "التشغيل الفعلي"] },
+      { key: "odoo_2", q: "2. هل تم تدريب جميع الموظفين المعنيين على الوظائف المالية المرتبطة بأعمالهم؟", opts: ["نعم", "جزئياً", "لا", "غير متاح"] },
+      { key: "odoo_3", q: "3. هل يغطي النظام طبيعة العمليات المالية والمحاسبية والتكاليف والتقارير المطلوبة؟", opts: ["نعم", "جزئياً", "لا", "لم يتم التحقق"] },
+      { key: "odoo_4", q: "4. هل تم تجهيز ومراجعة الدليل المحاسبي ومراكز التكلفة وصلاحيات المستخدمين؟", opts: ["نعم", "جزئياً", "لا", "لم يتم التحقق"] },
+      { key: "odoo_5", q: "5. هل تم التحقق من سلامة البيانات والأرصدة الافتتاحية المطلوب ترحيلها ومطابقتها؟", opts: ["نعم", "جزئياً", "لا", "لم يتم التحقق"] },
+      { key: "odoo_6", q: "6. هل تم اختبار التكامل المالي مع المبيعات والمشتريات والمخزون والإنتاج، واستخراج ميزان المراجعة والتقارير؟", opts: ["نعم", "جزئياً", "لا", "لم يتم التحقق"] },
+      { key: "odoo_7", q: "7. هل توجد مشكلات أو مخاطر متوقعة عند بدء التشغيل أو الانتقال إلى النظام؟", opts: ["نعم", "لا", "غير واضح حالياً"] }
+    ];
+
+    const DEPARTMENTS = [
+      "المبيعات — طلبات البيع والفواتير والتسليم والأسعار وأرصدة العملاء والتحصيل والمرتجعات",
+      "المشتريات والإمداد — طلبات وأوامر الشراء والفواتير والتكاليف والدفعات والمستندات ومواعيد الاستحقاق",
+      "المخازن — حركات المخزون ومحاضر الاستلام والصرف والجرد والمطابقات المحاسبية",
+      "الإنتاج — بيانات الإنتاج والاستهلاك وساعات العمل والهدر والتكاليف الفعلية",
+      "الجودة — بيانات المرفوضات والمنتجات غير المطابقة والمرتجعات والخسائر",
+      "الصيانة — تكاليف الصيانة وقطع الغيار وبيانات الأصول والتوقفات",
+      "الموارد البشرية — بيانات الرواتب والحضور والإضافي والتعيينات والاستحقاقات",
+      "الخدمات العامة — المصروفات والعهد والخدمات والعقود المرتبطة بالنشاط",
+      "التسويق — الموازنات والمصروفات والأنشطة والالتزامات التسويقية",
+      "تقنية المعلومات — تهيئة أودو والتدريب والتكامل وصلاحيات البيانات والنسخ الاحتياطية",
+      "الإدارة العليا — الأهداف المالية والموازنات والصلاحيات واعتماد المدفوعات والقرارات والقوائم المالية"
+    ];
+
+    const DIRECTIONS = [
+      "تنظيم الهيكل والاختصاصات والصلاحيات المالية.",
+      "إعداد وتطبيق اللوائح والسياسات والإجراءات المالية.",
+      "تنظيم الدورة المستندية وحفظ وأرشفة المستندات والقوائم المالية.",
+      "تطوير الدليل المحاسبي وتنظيم الحسابات والإقفال الشهري.",
+      "انتظام إصدار القوائم المالية والتقارير الإدارية.",
+      "تطوير التخطيط المالي والموازنات وإدارة السيولة.",
+      "تنظيم التحصيل والمدفوعات ومطابقة الأرصدة.",
+      "تطوير التكاليف الصناعية والمحاسبة عن المخزون.",
+      "تعزيز الرقابة المالية ومعالجة المخاطر.",
+      "تفعيل نظام أودو وتطوير قدرات فريق الإدارة المالية."
+    ];
+
+    let internalIssuesCount = 1;
+    let sharedIssuesCount = 1;
+
+    function loadCfg() {
+      try {
+        const c = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+        if (!c.targetEmail) c.targetEmail = TARGET_EMAIL;
+        if (!c.appsScriptUrl) c.appsScriptUrl = DEFAULT_APPS_SCRIPT_URL;
+        return c;
+      } catch { return { targetEmail: TARGET_EMAIL, appsScriptUrl: DEFAULT_APPS_SCRIPT_URL }; }
+    }
+    function saveSettings() {
+      const cfg = {
+        appsScriptUrl: document.getElementById("cfgAppsScriptUrl").value.trim(),
+        formspreeUrl: document.getElementById("cfgFormspreeUrl").value.trim(),
+        targetEmail: document.getElementById("cfgTargetEmail").value.trim() || TARGET_EMAIL
+      };
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      document.getElementById("settingsModal").style.display = "none";
+      showStatus("تم حفظ إعدادات الربط بـ Google Sheets والبريد الإلكتروني بنجاح.", "ok");
+    }
+    function openSettings() {
+      const cfg = loadCfg();
+      document.getElementById("cfgAppsScriptUrl").value = cfg.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL;
+      document.getElementById("cfgTargetEmail").value = cfg.targetEmail || TARGET_EMAIL;
+      document.getElementById("cfgFormspreeUrl").value = cfg.formspreeUrl || "";
+      document.getElementById("settingsModal").style.display = "flex";
+    }
+    function showStatus(msg, type) {
+      const box = document.getElementById("statusBox");
+      box.textContent = msg;
+      box.className = "status-box " + type;
+    }
+
+    function renderIssueCard(prefix, idx, isShared) {
+      return `
+        <div class="issue-card" id="${prefix}_card_${idx}">
+          <div class="issue-head">
+            <span>${isShared ? "مشكلة مشتركة" : "مشكلة داخلية"} رقم (${idx})</span>
+            ${idx > 1 ? `<button type="button" class="danger no-print" onclick="this.closest('.issue-card').remove();persist();">حذف</button>` : ""}
+          </div>
+          <div class="grid-2">
+            ${isShared ? `<label class="field">الإدارة أو القسم المرتبط بالمشكلة<input type="text" data-key="${prefix}_dept_${idx}"></label>` : ""}
+            <label class="field">وصف المشكلة<input type="text" data-key="${prefix}_desc_${idx}"></label>
+            ${!isShared ? `<label class="field">السبب المحتمل للمشكلة<input type="text" data-key="${prefix}_cause_${idx}"></label>` : ""}
+            <label class="field">أثر المشكلة على سير العمل<input type="text" data-key="${prefix}_impact_${idx}"></label>
+            <label class="field">الحل أو المقترح التطويري<input type="text" data-key="${prefix}_sol_${idx}"></label>
+            <label class="field">درجة تأثير المشكلة
+              <select data-key="${prefix}_sev_${idx}">
+                <option value="">— اختر —</option>
+                <option value="منخفض">منخفض</option>
+                <option value="متوسط">متوسط</option>
+                <option value="مرتفع">مرتفع</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    function addInternalIssue() {
+      internalIssuesCount++;
+      document.getElementById("internalIssuesWrap").insertAdjacentHTML("beforeend", renderIssueCard("int_issue", internalIssuesCount, false));
+      bindEvents();
+    }
+    function addSharedIssue() {
+      sharedIssuesCount++;
+      document.getElementById("sharedIssuesWrap").insertAdjacentHTML("beforeend", renderIssueCard("shr_issue", sharedIssuesCount, true));
+      bindEvents();
+    }
+
+    function renderForm() {
+      let html = `
+        <h2>01 — البيانات الأساسية</h2>
+        <div class="grid-2">
+          <label class="field">اسم الإدارة<input type="text" data-key="deptName" value="الإدارة المالية" readonly></label>
+          <label class="field">اسم مدير الإدارة<input type="text" data-key="managerName" placeholder="الاسم الكامل"></label>
+          <label class="field">الأقسام التابعة للإدارة<input type="text" data-key="subUnits"></label>
+          <label class="field">إجمالي عدد العاملين<input type="number" data-key="headcount" min="0"></label>
+          <label class="field">تاريخ إعداد التقييم<input type="date" data-key="evalDate"></label>
+        </div>
+
+        <h2>02 — نبذة عن طبيعة العمل</h2>
+        <label class="field">وصف مختصر لطبيعة نشاط الإدارة وأهم الأعمال الحالية (3 إلى 5 أسطر)
+          <textarea data-key="workSummary"></textarea>
+        </label>
+        <h3>بيانات موجزة عن الوضع المحاسبي الحالي (إن توفرت)</h3>
+        <div class="grid-2">
+          <label class="field">آخر شهر مالي تم إقفاله<input type="text" data-key="lastClosedMonth"></label>
+          <label class="field">تاريخ آخر ميزان مراجعة تم إعداده<input type="date" data-key="lastTrialBalanceDate"></label>
+          <label class="field">آخر فترة صدرت عنها قوائم مالية<input type="text" data-key="lastFinancialPeriod"></label>
+          <label class="field">تاريخ آخر جرد فعلي تمت مطابقته محاسبياً<input type="date" data-key="lastInventoryDate"></label>
+        </div>
+        <div style="margin-top:12px;">
+          <strong style="font-size:0.88rem;">حالة آخر قوائم مالية:</strong>
+          <div class="radio-row">
+            ${["معتمدة", "غير معتمدة", "لم تصدر", "غير معلوم"].map(opt => `
+              <label class="pill-choice"><input type="radio" name="fs_status" value="${opt}" data-key="lastFinancialStatus"> ${opt}</label>
+            `).join("")}
+          </div>
+        </div>
+
+        <h2>03 — تقييم الوضع الراهن والمشكلات والمعوقات الداخلية</h2>
+        <div class="note"><strong>مقياس التقييم المعتمد:</strong> 1 غير متحقق إطلاقاً — 2 متحقق بدرجة ضعيفة — 3 متحقق بصورة جزئية — 4 متحقق بدرجة جيدة — 5 متحقق بصورة كاملة ومنتظمة — لا ينطبق — غير متاح.</div>
+      `;
+
+      let qGlobal = 1;
+      SECTIONS.forEach((sec) => {
+        html += `<h3>${sec.group}</h3><div class="table-wrap"><table><thead><tr><th>العبارة</th>${SCALE.map(s=>`<th>${s}</th>`).join("")}</tr></thead><tbody>`;
+        sec.items.forEach((text) => {
+          const name = `q_${qGlobal}`;
+          html += `<tr><td>${text}</td>${SCALE.map(v => `<td><input type="radio" name="${name}" value="${v}" data-key="${name}"></td>`).join("")}</tr>`;
+          qGlobal++;
+        });
+        html += `</tbody></table></div>`;
+      });
+
+      html += `<h3>3.12 — جاهزية تطبيق نظام أودو</h3>`;
+      ODOO_QUESTIONS.forEach(oq => {
+        html += `
+          <div style="margin-bottom:12px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#fafbfc;">
+            <strong style="font-size:0.88rem;">${oq.q}</strong>
+            <div class="radio-row">
+              ${oq.opts.map(opt => `<label class="pill-choice"><input type="radio" name="${oq.key}" value="${opt}" data-key="${oq.key}"> ${opt}</label>`).join("")}
+            </div>
+          </div>
+        `;
+      });
+      html += `<label class="field">يرجى توضيح أهم المشكلات الحالية أو المتوقعة والاحتياجات الفنية والتدريبية اللازمة للتشغيل المالي بصورة سليمة<textarea data-key="odooNotes"></textarea></label>`;
+
+      html += `
+        <h3>3.13 — ملخص أهم المشكلات والمعوقات الداخلية</h3>
+        <div id="internalIssuesWrap">${renderIssueCard("int_issue", 1, false)}</div>
+        <button type="button" class="soft no-print" onclick="addInternalIssue()">+ إضافة مشكلة داخلية أخرى</button>
+
+        <h2>04 — المشكلات والمعوقات المشتركة بين الإدارات</h2>
+        <div class="note"><strong>مقياس تقييم العلاقة بين الإدارات:</strong> 1 ضعيف جداً — 2 ضعيف — 3 مقبول — 4 جيد — 5 جيد جداً — لا ينطبق — غير متاح.</div>
+        <h3>4.1 — تقييم التعاون والتنسيق</h3>
+        <div class="table-wrap"><table><thead><tr><th>الإدارة أو القسم والجوانب المرتبطة بالعمل</th>${SCALE.map(s=>`<th>${s}</th>`).join("")}</tr></thead><tbody>
+          ${DEPARTMENTS.map((d, idx) => `<tr><td>${d}</td>${SCALE.map(v => `<td><input type="radio" name="rel_${idx+1}" value="${v}" data-key="rel_${idx+1}"></td>`).join("")}</tr>`).join("")}
+        </tbody></table></div>
+
+        <h3>4.2 — تسجيل أهم المشكلات المشتركة</h3>
+        <div id="sharedIssuesWrap">${renderIssueCard("shr_issue", 1, true)}</div>
+        <button type="button" class="soft no-print" onclick="addSharedIssue()">+ إضافة مشكلة مشتركة أخرى</button>
+
+        <h2>05 — الرؤية والأهداف التطويرية للإدارة</h2>
+        <label class="field">5.1 — الرؤية المستقبلية بنهاية عام 2027 (بما لا يتجاوز خمسة أسطر)<textarea data-key="vision2027"></textarea></label>
+        <h3>5.2 — التوجهات المالية والتطويرية المقترحة (يمكن اختيار أكثر من إجابة)</h3>
+        <div class="checks">
+          ${DIRECTIONS.map((dir, i) => `<label class="check-item"><input type="checkbox" data-key="dir_${i}" value="${dir}"><span>${dir}</span></label>`).join("")}
+        </div>
+        <label class="field">توجهات أخرى<input type="text" data-key="otherDirections"></label>
+        <h3>5.3 — أهم ثلاثة أهداف تطويرية خلال عام 2027</h3>
+        <div class="grid-3">
+          <label class="field">الهدف الأول<input type="text" data-key="goal1"></label>
+          <label class="field">الهدف الثاني<input type="text" data-key="goal2"></label>
+          <label class="field">الهدف الثالث<input type="text" data-key="goal3"></label>
+        </div>
+
+        <h2>06 — أولويات التطوير والتحسين</h2>
+        <h3>6.1 — أولويات معالجة المشكلات</h3>
+        <div class="grid-3">
+          <label class="field">الأولوية الأولى<input type="text" data-key="prio1"></label>
+          <label class="field">الأولوية الثانية<input type="text" data-key="prio2"></label>
+          <label class="field">الأولوية الثالثة<input type="text" data-key="prio3"></label>
+        </div>
+        <h3>6.2 — التحسينات والمكاسب السريعة (خلال أول 90 يوماً)</h3>
+        <div class="grid-3">
+          <label class="field">التحسين الأول<input type="text" data-key="qw1"></label>
+          <label class="field">التحسين الثاني<input type="text" data-key="qw2"></label>
+          <label class="field">التحسين الثالث<input type="text" data-key="qw3"></label>
+        </div>
+        <div class="grid-2" style="margin-top:12px;">
+          <label class="field">6.3 — الاحتياجات والدعم المطلوب من الإدارة العليا<textarea data-key="supportNeeds"></textarea></label>
+          <label class="field">6.4 — المقترحات الإضافية<textarea data-key="additionalNotes"></textarea></label>
+        </div>
+
+        <h2>اعتماد النموذج</h2>
+        <div class="grid-3">
+          <label class="field">اسم مدير الإدارة (الاعتماد)<input type="text" data-key="signName"></label>
+          <label class="field">التاريخ<input type="date" data-key="signDate"></label>
+          <label class="field">التوقيع الإلكتروني<input type="text" data-key="signature" placeholder="الاسم الكامل"></label>
+        </div>
+      `;
+      document.getElementById("formContainer").innerHTML = html;
+      restore();
+      bindEvents();
+      updateProgress();
+    }
+
+    function collect() {
+      const data = { directions: [] };
+      document.querySelectorAll("#formContainer [data-key]").forEach(el => {
+        const k = el.dataset.key;
+        if (el.type === "radio") {
+          if (el.checked) data[k] = el.value;
+        } else if (el.type === "checkbox") {
+          if (el.checked) data.directions.push(el.value);
+        } else {
+          data[k] = el.value;
+        }
+      });
+      return {
+        program: "انطلاقة الفنية 4.9.90",
+        departmentKey: "finance",
+        departmentName: "الإدارة المالية",
+        targetEmail: loadCfg().targetEmail || TARGET_EMAIL,
+        submittedAt: new Date().toISOString(),
+        data
+      };
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(collect().data));
+      updateProgress();
+    }
+
+    function restore() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (!saved) return;
+      document.querySelectorAll("#formContainer [data-key]").forEach(el => {
+        const k = el.dataset.key;
+        if (el.type === "radio") el.checked = saved[k] === el.value;
+        else if (el.type === "checkbox") el.checked = Array.isArray(saved.directions) && saved.directions.includes(el.value);
+        else if (saved[k] !== undefined && !el.readOnly) el.value = saved[k];
+      });
+    }
+
+    function bindEvents() {
+      document.querySelectorAll("#formContainer [data-key]").forEach(el => {
+        el.oninput = persist;
+        el.onchange = persist;
+      });
+    }
+
+    function updateProgress() {
+      let total = 52 + 11 + 7 + 1;
+      let done = 0;
+      for (let i = 1; i <= 52; i++) if (document.querySelector(`input[name="q_${i}"]:checked`)) done++;
+      for (let i = 1; i <= 11; i++) if (document.querySelector(`input[name="rel_${i}"]:checked`)) done++;
+      ODOO_QUESTIONS.forEach(o => { if (document.querySelector(`input[name="${o.key}"]:checked`)) done++; });
+      if (document.querySelector("[data-key='managerName']")?.value.trim()) done++;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("progressText").textContent = pct + "% مكتمل";
+    }
+
+    function simulateFill() {
+      document.querySelector("[data-key='managerName']").value = "تجربة — مدير الإدارة المالية";
+      document.querySelector("[data-key='subUnits']").value = "الحسابات العامة، التكاليف، الخزينة";
+      document.querySelector("[data-key='headcount']").value = "8";
+      document.querySelector("[data-key='evalDate']").value = new Date().toISOString().slice(0, 10);
+      document.querySelector("[data-key='workSummary']").value = "إدارة الدورة المحاسبية والمالية والسيولة وإعداد التقارير الدورية.";
+      document.querySelector("[data-key='lastClosedMonth']").value = "نوفمبر 2026";
+      document.querySelector("[data-key='prio1']").value = "إقفال الحسابات شهرياً وفق جدول زمني محدد";
+      document.querySelector("[data-key='qw1']").value = "مطابقة أرصدة المصارف والعهد القائمة";
+      for (let i = 1; i <= 52; i++) {
+        const val = (i % 3 === 0) ? "4" : (i % 2 === 0 ? "3" : "2");
+        const r = document.querySelector(`input[name="q_${i}"][value="${val}"]`);
+        if (r) r.checked = true;
+      }
+      for (let i = 1; i <= 11; i++) {
+        const r = document.querySelector(`input[name="rel_${i}"][value="3"]`);
+        if (r) r.checked = true;
+      }
+      ODOO_QUESTIONS.forEach(o => {
+        const r = document.querySelector(`input[name="${o.key}"]`);
+        if (r) r.checked = true;
+      });
+      persist();
+      showStatus("تمت التعبئة التجريبية لجميع البنود الـ 52 وأسئلة أودو والـ 11 إدارة. يمكنك الآن معاينة Payload أو الإرسال إلى Google Sheets.", "ok");
+    }
+
+    function openDryRun() {
+      document.getElementById("dryRunJson").textContent = JSON.stringify(collect(), null, 2);
+      document.getElementById("dryRunModal").style.display = "flex";
+    }
+
+    async function submitForm() {
+      const payload = collect();
+      const cfg = loadCfg();
+      if (!payload.data.managerName?.trim()) {
+        showStatus("يرجى إدخال اسم مدير الإدارة قبل الإرسال.", "err");
+        return;
+      }
+      const formspreeUrl = cfg.formspreeUrl || "";
+      if (!cfg.appsScriptUrl && !formspreeUrl) {
+        // Fallback: direct mailto dispatch with summary
+        const summary = [
+          "الإدارة: الإدارة المالية",
+          "المدير: " + (payload.data.managerName || "-"),
+          "التاريخ: " + (payload.data.evalDate || "-"),
+          "آخر شهر مقفل: " + (payload.data.lastClosedMonth || "-"),
+          "الأولوية الأولى: " + (payload.data.prio1 || "-"),
+          "تحسين 90 يوماً: " + (payload.data.qw1 || "-")
+        ].join("\n");
+        const mailto = "mailto:" + encodeURIComponent(payload.targetEmail)
+          + "?subject=" + encodeURIComponent("تقييم الإدارة المالية — " + (payload.data.managerName || ""))
+          + "&body=" + encodeURIComponent(summary);
+        window.location.href = mailto;
+        showStatus("تم فتح البريد الإلكتروني للإرسال المباشر إلى: " + payload.targetEmail, "ok");
+        return;
+      }
+      try {
+        showStatus("جاري الإرسال إلى البريد الإلكتروني وGoogle Sheets...", "ok");
+        if (cfg.appsScriptUrl) {
+          await fetch(cfg.appsScriptUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        }
+        if (formspreeUrl) {
+          await fetch(formspreeUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              _subject: "تقييم الإدارة المالية — " + (payload.data.managerName || ""),
+              email: payload.targetEmail,
+              department: "الإدارة المالية",
+              manager: payload.data.managerName || "",
+              evalDate: payload.data.evalDate || "",
+              payload: JSON.stringify(payload.data)
+            })
+          });
+        }
+        showStatus("تم الإرسال بنجاح إلى: " + payload.targetEmail, "ok");
+      } catch (e) {
+        showStatus("تعذر الإرسال: " + e.message, "err");
+      }
+    }
+
+    
+    let autoSentOnce = false;
+    function toggleAutoSend() {
+      localStorage.setItem("intilaqa_finance_autosend", document.getElementById("autoSendToggle").checked ? "1" : "0");
+    }
+    const origUpdateProgress = updateProgress;
+    updateProgress = function() {
+      origUpdateProgress();
+      const toggle = document.getElementById("autoSendToggle");
+      if (toggle && localStorage.getItem("intilaqa_finance_autosend") === "1") toggle.checked = true;
+      const pct = parseInt(document.getElementById("progressText").textContent, 10) || 0;
+      if (toggle && toggle.checked && pct === 100 && !autoSentOnce) {
+        autoSentOnce = true;
+        submitForm();
+      }
+    };
+
+    renderForm();
+  </script>
+</body>
+</html>
